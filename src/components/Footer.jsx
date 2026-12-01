@@ -1,7 +1,14 @@
 import React from 'react';
 import footerBgImg from '../assets/footer-bg.jpg';
 
-export default function Footer() {
+export default function Footer({ onNavigate }) {
+  const handleLink = (e, sectionId) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(sectionId);
+    }
+  };
+
   return (
     <footer
       className="tvi-footer"
@@ -53,11 +60,11 @@ export default function Footer() {
           <span>Tu Voz Importa • Igualdad de Género y Convivencia en Secundaria</span>
         </div>
         <div className="footer-links">
-          <a href="#inicio">Inicio</a>
-          <a href="#panorama">Panorama</a>
-          <a href="#igualdad-secundaria">Secundaria</a>
-          <a href="#encuesta">Encuesta</a>
-          <a href="#conclusion">Conclusión</a>
+          <a href="#inicio" onClick={(e) => handleLink(e, 'inicio')}>Inicio</a>
+          <a href="#panorama" onClick={(e) => handleLink(e, 'panorama')}>Panorama</a>
+          <a href="#igualdad-secundaria" onClick={(e) => handleLink(e, 'igualdad-secundaria')}>Secundaria</a>
+          <a href="#encuesta" onClick={(e) => handleLink(e, 'encuesta')}>Encuesta</a>
+          <a href="#conclusion" onClick={(e) => handleLink(e, 'conclusion')}>Conclusión</a>
         </div>
       </div>
     </footer>

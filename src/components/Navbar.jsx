@@ -1,57 +1,94 @@
 import React, { useState } from 'react';
 
 export default function Navbar({
+  sections = [],
+  activeSection = 'inicio',
+  onNavigate,
   cursorEnabled,
   onToggleCursor,
   onTriggerNubi,
+  onOpenProfile,
   currentStudent,
-  onLogout
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleNavClick = () => {
+  const handleSectionSelect = (e, sectionId) => {
+    e.preventDefault();
     setMobileMenuOpen(false);
+    if (onNavigate) onNavigate(sectionId);
   };
 
   return (
     <header className="navbar-container">
       <div className="navbar-content">
-        {/* Brand / Logo */}
-        <a href="#inicio" className="brand-link" aria-label="TVI - Inicio">
-          <div className="brand-logo-badge">
-            <span className="brand-cloud-icon">🍃</span>
+        {/* Brand / Minimalist Open Book + Leaf Logo */}
+        <a
+          href="#inicio"
+          onClick={(e) => handleSectionSelect(e, 'inicio')}
+          className="brand-link"
+          aria-label="TVI - Inicio"
+        >
+          <div className="brand-logo-svg" aria-hidden="true">
+            <svg viewBox="0 0 40 36" width="34" height="30" fill="none">
+              <path
+                d="M4 13C10 10.5 15 12 19 15C23 12 28 10.5 34 13V28C28 25.5 23 27 19 30C15 27 10 25.5 4 28V13Z"
+                stroke="#ffffff"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path d="M19 15V30" stroke="#ffffff" strokeWidth="1.8" />
+              <path d="M19 12C15 11.5 13 8.5 14 5C17.5 5.5 19.5 8 19 12Z" stroke="#ffffff" strokeWidth="1.7" />
+              <path d="M19 12C23 11.5 25 8.5 24 5C20.5 5.5 18.5 8 19 12Z" stroke="#ffffff" strokeWidth="1.7" />
+            </svg>
           </div>
           <div className="brand-text-block">
             <span className="brand-title">TVI</span>
-            <span className="brand-sub">Tu Voz Importa</span>
+            <span className="brand-sub">TU VOZ IMPORTA</span>
           </div>
         </a>
 
-        {/* Desktop Navigation Links */}
+        {/* Centered Desktop Layout Links */}
         <nav className="desktop-nav" aria-label="Navegación principal">
-          <a href="#panorama" className="nav-item">Panorama</a>
-          <a href="#igualdad-secundaria" className="nav-item">Secundaria</a>
-          <a href="#ambito-escolar" className="nav-item">Escuela</a>
-          <a href="#mitos-verdades" className="nav-item">Mitos</a>
-          <a href="#muro-anonimo" className="nav-item">Muro</a>
-          <a href="#conclusion" className="nav-item">Conclusión</a>
-          <a href="#encuesta" className="nav-item nav-item-highlight">Encuesta</a>
+          {sections
+            .filter((s) => s.id !== 'inicio')
+            .map((sec) => {
+              const isActive = activeSection === sec.id;
+              const isHighlight = sec.id === 'encuesta';
+              return (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  onClick={(e) => handleSectionSelect(e, sec.id)}
+                  className={`nav-item ${isHighlight ? 'nav-item-highlight' : ''} ${isActive ? 'active-nav' : ''}`}
+                >
+                  {sec.label}
+                </a>
+              );
+            })}
         </nav>
 
         {/* Action Controls */}
         <div className="navbar-actions">
+          {/* Perfil Button in Menu */}
           {currentStudent && (
-            <div className="student-profile-pill" title={`Estudiante: ${currentStudent.alias}`}>
-              <span className="student-pill-alias">{currentStudent.alias}</span>
-              <button
-                onClick={onLogout}
-                className="btn-pill-logout"
-                title="Cerrar sesión"
-                aria-label="Cerrar sesión"
-              >
-                Salir
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              className="btn-profile-nav"
+              title={`Perfil de ${currentStudent.alias}`}
+              aria-label="Abrir configuración de perfil"
+            >
+              {currentStudent.avatarImage ? (
+                <img
+                  src={currentStudent.avatarImage}
+                  alt={currentStudent.alias}
+                  className="nav-profile-thumb"
+                />
+              ) : (
+                <span className="nav-profile-emoji">{currentStudent.avatar || '🎓'}</span>
+              )}
+              <span className="btn-profile-label">Perfil</span>
+            </button>
           )}
 
           {/* Hojita Interaction Trigger */}
@@ -62,7 +99,7 @@ export default function Navbar({
             aria-label="Abrir asistente Hojita"
           >
             <span className="mascot-emoji">🍃</span>
-            <span className="btn-nubi-nav-text">Hojita</span>
+            <span className="btn-nubi-nav-text">Ayuda</span>
           </button>
 
           {/* Cursor Toggle (Desktop only) */}
@@ -90,41 +127,45 @@ export default function Navbar({
       {mobileMenuOpen && (
         <nav className="mobile-dropdown-menu" aria-label="Menú móvil">
           {currentStudent && (
-            <div className="mobile-student-banner">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenProfile();
+              }}
+              className="mobile-student-banner mobile-profile-btn"
+            >
+              {currentStudent.avatarImage ? (
+                <img
+                  src={currentStudent.avatarImage}
+                  alt={currentStudent.alias}
+                  className="mobile-profile-thumb"
+                />
+              ) : (
+                <span className="mobile-profile-emoji">{currentStudent.avatar || '🎓'}</span>
+              )}
               <div>
                 <strong>{currentStudent.alias}</strong>
-                <span>Estudiante verificadx</span>
+                <span>Editar perfil, foto, clave o cerrar sesión</span>
               </div>
-              <button onClick={() => { handleNavClick(); onLogout(); }} className="btn-mobile-logout">
-                Cerrar sesión
-              </button>
-            </div>
+              <span className="mobile-profile-action">Perfil ➜</span>
+            </button>
           )}
 
-          <a href="#panorama" onClick={handleNavClick} className="mobile-nav-link">
-            Panorama Estudiantil
-          </a>
-          <a href="#igualdad-secundaria" onClick={handleNavClick} className="mobile-nav-link">
-            Igualdad en Secundaria
-          </a>
-          <a href="#ambito-escolar" onClick={handleNavClick} className="mobile-nav-link">
-            Ámbito Escolar
-          </a>
-          <a href="#mitos-verdades" onClick={handleNavClick} className="mobile-nav-link">
-            Mitos y Verdades
-          </a>
-          <a href="#muro-anonimo" onClick={handleNavClick} className="mobile-nav-link">
-            Muro de Voces Anónimas
-          </a>
-          <a href="#conclusion" onClick={handleNavClick} className="mobile-nav-link">
-            Conclusión
-          </a>
-          <a href="#encuesta" onClick={handleNavClick} className="mobile-nav-link mobile-highlight-link">
-            Encuesta Diagnóstica
-          </a>
+          {sections.map((sec) => (
+            <a
+              key={sec.id}
+              href={`#${sec.id}`}
+              onClick={(e) => handleSectionSelect(e, sec.id)}
+              className={`mobile-nav-link ${sec.id === 'encuesta' ? 'mobile-highlight-link' : ''} ${activeSection === sec.id ? 'mobile-active-link' : ''}`}
+            >
+              {sec.label}
+            </a>
+          ))}
+
           <button
             onClick={() => {
-              handleNavClick();
+              setMobileMenuOpen(false);
               onTriggerNubi();
             }}
             className="mobile-nav-link mobile-nubi-link"

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DATOS_NUBI, NUBI_PREGUNTAS_RAPIDAS } from '../data/tviData';
 
-export default function NubiCompanionModal({ isOpen, onToggle, onClose }) {
+export default function NubiCompanionModal({ isOpen, onToggle, onClose, onGoToSurvey }) {
   const [factIndex, setFactIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('preguntas'); // 'preguntas' | 'datos'
   const [selectedPregunta, setSelectedPregunta] = useState(0);
@@ -15,17 +15,16 @@ export default function NubiCompanionModal({ isOpen, onToggle, onClose }) {
 
   return (
     <>
-      {/* Floating Action Button (Always visible on bottom-right of mobile & PC) */}
+      {/* Floating Action Button (Mockup-aligned Dark Slate Pill) */}
       <div className="fixed-nubi-companion">
         <button
           onClick={onToggle}
           className={`nubi-bubble-btn ${isWiggling ? 'nubi-wiggle' : ''} ${isOpen ? 'active-companion' : ''}`}
-          aria-label="Abrir asistente Pregunta a Hojita"
-          title="¡Haz clic para hablar o preguntar a Hojita!"
+          aria-label="Abrir asistente de asesoría escolar Hojita"
+          title="Abrir guía y asesoría escolar"
         >
           <span className="nubi-avatar-icon">🍃</span>
-          <span className="nubi-btn-label">Pregunta a Hojita</span>
-          <span className="nubi-sparkle-dot"></span>
+          <span className="nubi-btn-label">Asesoría Escolar • Hojita</span>
         </button>
       </div>
 
@@ -116,13 +115,13 @@ export default function NubiCompanionModal({ isOpen, onToggle, onClose }) {
 
           {/* Footer */}
           <div className="nubi-popup-footer">
-            <a
-              href="#encuesta"
-              onClick={onClose}
+            <button
+              type="button"
+              onClick={onGoToSurvey || onClose}
               className="btn-nubi-quiz"
             >
               📋 Hacer Encuesta Escolar ➜
-            </a>
+            </button>
           </div>
         </div>
       )}

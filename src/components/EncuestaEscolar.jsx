@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ENCUESTA_PREGUNTAS, RESULTADOS_SEMAFORO } from '../data/tviData';
 
-export default function EncuestaEscolar() {
+export default function EncuestaEscolar({ onGoHome, onNotify }) {
   const [respuestas, setRespuestas] = useState({});
   const [currentStep, setCurrentStep] = useState(0);
   const [resultado, setResultado] = useState(null);
@@ -70,6 +70,10 @@ export default function EncuestaEscolar() {
       porcentajeAmarillo: Math.round((amarillas / totalPreguntas) * 100),
       porcentajeRojo: Math.round((rojas / totalPreguntas) * 100),
     });
+
+    if (onNotify) {
+      onNotify('Diagnóstico completado', RESULTADOS_SEMAFORO[nivel].nivel, nivel === 'rojo' ? 'warning' : 'success');
+    }
   };
 
   const reiniciarEncuesta = () => {
@@ -276,9 +280,9 @@ export default function EncuestaEscolar() {
             <button onClick={reiniciarEncuesta} className="btn-retake-quiz">
               🔄 Repetir Encuesta
             </button>
-            <a href="#inicio" className="btn-back-home">
+            <button type="button" onClick={onGoHome} className="btn-back-home">
               Ir al inicio
-            </a>
+            </button>
           </div>
         </div>
       )}

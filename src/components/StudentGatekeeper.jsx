@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { FILTRO_VALIDACION_ESTUDIANTE } from '../data/tviData';
+import { registerStudentJS, loginStudentJS } from '../services/authService';
 
 export default function StudentGatekeeper({ onAuthenticated }) {
-  const [tab, setTab] = useState('registro'); // 'registro' | 'login'
-  
+  const [tab, setTab] = useState('login'); // 'login' | 'registro'
+
   // Registration form state
   const [nivel, setNivel] = useState('');
   const [respuestaSituacion, setRespuestaSituacion] = useState('');
@@ -11,7 +12,7 @@ export default function StudentGatekeeper({ onAuthenticated }) {
   const [compromisoAceptado, setCompromisoAceptado] = useState(false);
   const [alias, setAlias] = useState('');
   const [password, setPassword] = useState('');
-  
+
   // Login form state
   const [loginAlias, setLoginAlias] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -20,27 +21,24 @@ export default function StudentGatekeeper({ onAuthenticated }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [isBlocked, setIsBlocked] = useState(false);
 
-  const avatares = ['🎓', '🎨', '🔬', '📚', '🌟', '🛡️', '🌱', '🕊️'];
+  const avatares = ['🎓', '🍃', '🔬', '🎨', '📚', '🛡️', '🌱', '🕊️'];
   const [selectedAvatar, setSelectedAvatar] = useState('🎓');
 
-  // Handle registration & strict student verification
+  // Handle registration & strict student verification backed by pure JS authService
   const handleRegister = (e) => {
     e.preventDefault();
     setErrorMessage('');
 
-    // Check level selection
     if (!nivel) {
       setErrorMessage('Por favor selecciona tu nivel académico actual.');
       return;
     }
 
-    // Filter: Adults / external tutors are NOT allowed
     if (nivel === 'adulto_externo') {
       setIsBlocked(true);
       return;
     }
 
-    // Check contextual questions
     if (!respuestaSituacion || !respuestaIntencion) {
       setErrorMessage('Por favor responde las preguntas de contexto estudiantil.');
       return;
@@ -55,7 +53,6 @@ export default function StudentGatekeeper({ onAuthenticated }) {
     )?.esValido;
 
     if (!situacionValida || !intencionValida) {
-      // Detected invalidating or non-student intent
       setIsBlocked(true);
       return;
     }
@@ -65,78 +62,51 @@ export default function StudentGatekeeper({ onAuthenticated }) {
       return;
     }
 
-    if (!alias.trim() || alias.trim().length < 3) {
-      setErrorMessage('Ingresa un alias o apodo seguro de al menos 3 caracteres.');
-      return;
-    }
-
-    if (!password.trim() || password.trim().length < 4) {
-      setErrorMessage('Ingresa una clave de al menos 4 caracteres para tu cuenta.');
-      return;
-    }
-
-    // Check if alias already exists
-    const existingUsers = JSON.parse(localStorage.getItem('tvi_registered_students') || '[]');
-    if (existingUsers.some((u) => u.alias.toLowerCase() === alias.trim().toLowerCase())) {
-      setErrorMessage('Este alias ya está en uso. Por favor elige otro o inicia sesión.');
-      return;
-    }
-
-    // Save student
-    const newStudent = {
-      alias: alias.trim(),
-      password: password.trim(),
+    const result = registerStudentJS({
+      alias,
+      password,
       nivel,
       avatar: selectedAvatar,
-      fechaRegistro: new Date().toLocaleDateString('es-ES'),
-    };
+    });
 
-    existingUsers.push(newStudent);
-    localStorage.setItem('tvi_registered_students', JSON.stringify(existingUsers));
-    localStorage.setItem('tvi_student_session', JSON.stringify(newStudent));
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
+    }
 
-    onAuthenticated(newStudent);
+    onAuthenticated(result.user);
   };
 
-  // Handle Login for returning verified students
+  // Handle Login backed purely by JS authService (salted hash + session token)
   const handleLogin = (e) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (!loginAlias.trim() || !loginPassword.trim()) {
-      setErrorMessage('Ingresa tu alias y clave.');
+    const result = loginStudentJS({
+      alias: loginAlias,
+      password: loginPassword,
+    });
+
+    if (!result.ok) {
+      setErrorMessage(result.error);
       return;
     }
 
-    const existingUsers = JSON.parse(localStorage.getItem('tvi_registered_students') || '[]');
-    const student = existingUsers.find(
-      (u) =>
-        u.alias.toLowerCase() === loginAlias.trim().toLowerCase() &&
-        u.password === loginPassword.trim()
-    );
-
-    if (!student) {
-      setErrorMessage('Alias o clave incorrectos. Si aún no te has validado como estudiante, regístrate en la pestaña anterior.');
-      return;
-    }
-
-    localStorage.setItem('tvi_student_session', JSON.stringify(student));
-    onAuthenticated(student);
+    onAuthenticated(result.user);
   };
 
-  // Screen for blocked non-students / invalidators
   if (isBlocked) {
     return (
       <div className="gatekeeper-overlay">
         <div className="gatekeeper-blocked-card">
-          <div className="blocked-shield-icon">🛑🛡️</div>
+          <div className="blocked-shield-icon">🛡️</div>
           <h2 className="blocked-title">Espacio Restringido Exclusivo para Estudiantes</h2>
           <p className="blocked-text">
-            TVI (Tu Voz Importa) es un <strong>santuario protegido de confidencialidad y escucha activa</strong> diseñado exclusivamente por y para estudiantes de secundaria y educación superior.
+            TVI (Tu Voz Importa) es un <strong>entorno protegido de confidencialidad y escucha activa</strong> diseñado exclusivamente para estudiantes de secundaria y educación superior.
           </p>
           <div className="blocked-note">
             <p>
-              Para resguardar la salud mental de los jóvenes y prevenir que adultos o personas ajenas menosprecien o juzguen el sufrimiento estudiantil, el acceso a esta plataforma queda restringido.
+              Para resguardar el bienestar emocional de las y los estudiantes y evitar juicios externos, el acceso a esta plataforma queda restringido.
             </p>
           </div>
           <button
@@ -150,7 +120,7 @@ export default function StudentGatekeeper({ onAuthenticated }) {
             }}
             className="btn-retry-gatekeeper"
           >
-            ← Volver a intentar verificación honesta
+            ← Volver a intentar verificación
           </button>
         </div>
       </div>
@@ -163,15 +133,25 @@ export default function StudentGatekeeper({ onAuthenticated }) {
         {/* Brand Banner */}
         <div className="gatekeeper-header">
           <div className="gate-brand-row">
-            <div className="gate-cloud-badge">🍃✨</div>
+            <div className="gate-logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+                <path
+                  d="M6 12C11 10 15 11.5 18 14C21 11.5 25 10 30 12V26C25 24 21 25.5 18 28C15 25.5 11 24 6 26V12Z"
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <path d="M18 14V28" stroke="#ffffff" strokeWidth="2" />
+                <path d="M18 11C18 7.5 21 5 24.5 5C24.5 8.5 22 11 18 11Z" stroke="#a7d7c5" strokeWidth="1.8" />
+              </svg>
+            </div>
             <div>
-              <h1 className="gate-app-name">TVI (Tu Voz Importa)</h1>
-              <p className="gate-subtitle">Comunidad Segura de Igualdad y Convivencia Escolar</p>
+              <h1 className="gate-app-name">TVI • Tu Voz Importa</h1>
+              <p className="gate-subtitle">Plataforma Estudiantil de Igualdad y Convivencia Escolar</p>
             </div>
           </div>
           <div className="gate-security-pill">
-            <span className="security-icon">🔒</span>
-            <span>Acceso Estudiantil Verificado (Secundaria en adelante)</span>
+            <span>Acceso Verificado en JavaScript • Sesión Local Protegida</span>
           </div>
         </div>
 
@@ -179,33 +159,72 @@ export default function StudentGatekeeper({ onAuthenticated }) {
         <div className="gate-tabs-row">
           <button
             type="button"
-            className={`gate-tab-btn ${tab === 'registro' ? 'active-gate-tab' : ''}`}
-            onClick={() => { setTab('registro'); setErrorMessage(''); }}
-          >
-            📝 Crear Cuenta / Validación
-          </button>
-          <button
-            type="button"
             className={`gate-tab-btn ${tab === 'login' ? 'active-gate-tab' : ''}`}
             onClick={() => { setTab('login'); setErrorMessage(''); }}
           >
-            🔑 Ya soy Estudiante Verificadx
+            Iniciar Sesión
+          </button>
+          <button
+            type="button"
+            className={`gate-tab-btn ${tab === 'registro' ? 'active-gate-tab' : ''}`}
+            onClick={() => { setTab('registro'); setErrorMessage(''); }}
+          >
+            Crear Cuenta / Validación
           </button>
         </div>
 
-        {/* Error notification */}
         {errorMessage && (
           <div className="gate-error-banner">
-            <span>⚠️ {errorMessage}</span>
+            <span>{errorMessage}</span>
           </div>
         )}
 
-        {/* Tab 1: Registration with Strict Student Verification */}
-        {tab === 'registro' ? (
+        {tab === 'login' ? (
+          <form onSubmit={handleLogin} className="gate-form-flow">
+            <div className="gate-intro-notice">
+              <p>
+                Ingresa con tu <strong>alias estudiantil</strong> y contraseña para acceder al portal, la encuesta diagnóstica y el Muro de Voces.
+              </p>
+              <p className="gate-demo-hint">
+                Cuenta de acceso rápido (JS): alias <code>EstudianteTVI</code> • clave <code>1234</code>
+              </p>
+            </div>
+
+            <div className="gate-input-box">
+              <label className="gate-field-label" htmlFor="login-alias">Alias estudiantil</label>
+              <input
+                id="login-alias"
+                type="text"
+                placeholder="Ingresa tu alias registrado"
+                value={loginAlias}
+                onChange={(e) => setLoginAlias(e.target.value)}
+                className="gate-text-input"
+                required
+              />
+            </div>
+
+            <div className="gate-input-box">
+              <label className="gate-field-label" htmlFor="login-password">Contraseña</label>
+              <input
+                id="login-password"
+                type="password"
+                placeholder="Ingresa tu contraseña"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                className="gate-text-input"
+                required
+              />
+            </div>
+
+            <button type="submit" className="btn-gate-submit">
+              Iniciar Sesión
+            </button>
+          </form>
+        ) : (
           <form onSubmit={handleRegister} className="gate-form-flow">
             <div className="gate-intro-notice">
               <p>
-                <strong>Protegemos tu voz:</strong> Este filtro garantiza que ningún adulto o infiltrado entre a menospreciar o burlarse del sufrimiento ajeno. Por favor responde con seriedad y honestidad.
+                <strong>Validación estudiantil:</strong> Este breve filtro garantiza que el espacio sea exclusivamente para estudiantes comprometidos con el respeto mutuo.
               </p>
             </div>
 
@@ -230,7 +249,7 @@ export default function StudentGatekeeper({ onAuthenticated }) {
               </div>
             </div>
 
-            {/* 2. Pregunta contextual de convivencia escolar */}
+            {/* 2. Pregunta contextual */}
             <div className="gate-field-group">
               <label className="gate-field-label">
                 2. {FILTRO_VALIDACION_ESTUDIANTE.preguntaSituacional.pregunta} <span className="req">*</span>
@@ -275,21 +294,21 @@ export default function StudentGatekeeper({ onAuthenticated }) {
             {/* 4. Alias y Clave */}
             <div className="gate-credentials-grid">
               <div className="gate-input-box">
-                <label className="gate-field-label">Tu Alias o Pseudónimo Anónimo <span className="req">*</span></label>
+                <label className="gate-field-label">Alias o pseudónimo <span className="req">*</span></label>
                 <input
                   type="text"
-                  placeholder="Ej: FénixEscolar, Azul3ro, AlmaLibre"
+                  placeholder="Ej: Voz3ro, AlmaLibre"
                   value={alias}
                   onChange={(e) => setAlias(e.target.value)}
                   maxLength={24}
                   className="gate-text-input"
                   required
                 />
-                <span className="gate-hint">Para que nadie sepa tu nombre real y tu privacidad sea 100% segura.</span>
+                <span className="gate-hint">Protege tu identidad real dentro del muro.</span>
               </div>
 
               <div className="gate-input-box">
-                <label className="gate-field-label">Elige una Clave Personal <span className="req">*</span></label>
+                <label className="gate-field-label">Contraseña personal <span className="req">*</span></label>
                 <input
                   type="password"
                   placeholder="Mínimo 4 caracteres"
@@ -298,13 +317,13 @@ export default function StudentGatekeeper({ onAuthenticated }) {
                   className="gate-text-input"
                   required
                 />
-                <span className="gate-hint">Para volver a entrar a tu cuenta cuando quieras.</span>
+                <span className="gate-hint">Almacenada con hash seguro en JS.</span>
               </div>
             </div>
 
             {/* Avatar Selector */}
             <div className="gate-field-group">
-              <label className="gate-field-label">Elige un Avatar Estudiantil:</label>
+              <label className="gate-field-label">Elige un ícono identificador:</label>
               <div className="gate-avatars-row">
                 {avatares.map((av) => (
                   <button
@@ -319,7 +338,7 @@ export default function StudentGatekeeper({ onAuthenticated }) {
               </div>
             </div>
 
-            {/* Compromiso Solemne */}
+            {/* Compromiso */}
             <div className="gate-compromiso-box">
               <label className="compromiso-check-label">
                 <input
@@ -328,50 +347,13 @@ export default function StudentGatekeeper({ onAuthenticated }) {
                   onChange={(e) => setCompromisoAceptado(e.target.checked)}
                 />
                 <span>
-                  <strong>Compromiso Estudiantil TVI:</strong> Prometo utilizar este espacio con respeto mutuo. Jamás me burlaré de las vivencias o el dolor de un(a) compañerx y guardaré la confidencialidad de este santuario.
+                  <strong>Compromiso Estudiantil TVI:</strong> Prometo utilizar este espacio con respeto mutuo, sin burlarme de las experiencias ajenas y cuidando la confidencialidad de la comunidad.
                 </span>
               </label>
             </div>
 
             <button type="submit" className="btn-gate-submit">
-              ✨ Validar y Entrar al Espacio Seguro TVI
-            </button>
-          </form>
-        ) : (
-          /* Tab 2: Login for verified students */
-          <form onSubmit={handleLogin} className="gate-form-flow">
-            <div className="gate-intro-notice">
-              <p>
-                ¡Hola de nuevo! Ingresa con tu <strong>Alias Anónimo</strong> y tu clave para continuar explorando la app y el muro de experiencias.
-              </p>
-            </div>
-
-            <div className="gate-input-box">
-              <label className="gate-field-label">Tu Alias Anónimo:</label>
-              <input
-                type="text"
-                placeholder="Ingresa el alias con el que te registraste"
-                value={loginAlias}
-                onChange={(e) => setLoginAlias(e.target.value)}
-                className="gate-text-input"
-                required
-              />
-            </div>
-
-            <div className="gate-input-box">
-              <label className="gate-field-label">Tu Clave Personal:</label>
-              <input
-                type="password"
-                placeholder="Ingresa tu clave"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="gate-text-input"
-                required
-              />
-            </div>
-
-            <button type="submit" className="btn-gate-submit">
-              🔓 Iniciar Sesión como Estudiante
+              Validar y Crear Cuenta
             </button>
           </form>
         )}
@@ -379,4 +361,3 @@ export default function StudentGatekeeper({ onAuthenticated }) {
     </div>
   );
 }
-
