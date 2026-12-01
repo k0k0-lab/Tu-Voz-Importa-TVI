@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
 import { FILTRO_VALIDACION_ESTUDIANTE } from '../data/tviData';
-import { registerStudentJS, loginStudentJS } from '../services/authService';
+import {
+  registerStudentJS,
+  loginStudentJS,
+  completeStudentOnboardingJS,
+} from '../services/authService';
 
-export default function StudentGatekeeper({ onAuthenticated }) {
+export default function StudentGatekeeper({ currentStudent = null, onAuthenticated, onLogout }) {
   const [tab, setTab] = useState('login'); // 'login' | 'registro'
 
-  // Registration form state
+  // Easy account creation form state
+  const [alias, setAlias] = useState('');
+  const [password, setPassword] = useState('');
+  const avatares = ['🎓', '🍃', '🔬', '🎨', '📚', '🛡️', '🌱', '🕊️'];
+  const [selectedAvatar, setSelectedAvatar] = useState('🎓');
+
+  // One-time post-registration questionnaire state
   const [nivel, setNivel] = useState('');
   const [respuestaSituacion, setRespuestaSituacion] = useState('');
   const [respuestaIntencion, setRespuestaIntencion] = useState('');
   const [compromisoAceptado, setCompromisoAceptado] = useState(false);
-  const [alias, setAlias] = useState('');
-  const [password, setPassword] = useState('');
 
   // Login form state
   const [loginAlias, setLoginAlias] = useState('');
@@ -21,11 +29,29 @@ export default function StudentGatekeeper({ onAuthenticated }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [isBlocked, setIsBlocked] = useState(false);
 
-  const avatares = ['🎓', '🍃', '🔬', '🎨', '📚', '🛡️', '🌱', '🕊️'];
-  const [selectedAvatar, setSelectedAvatar] = useState('🎓');
+  const isOnboardingStep = Boolean(currentStudent && currentStudent.onboardingCompleted === false);
 
-  // Handle registration & strict student verification backed by pure JS authService
+  // Step 1: Easy account creation backed purely by JS authService
   const handleRegister = (e) => {
+    e.preventDefault();
+    setErrorMessage('');
+
+    const result = registerStudentJS({
+      alias,
+      password,
+      avatar: selectedAvatar,
+    });
+
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
+    }
+
+    onAuthenticated(result.user);
+  };
+
+  // Step 2: One-time post-registration student validation questionnaire (asks until completed)
+  const handleCompleteOnboarding = (e) => {
     e.preventDefault();
     setErrorMessage('');
 
@@ -40,7 +66,7 @@ export default function StudentGatekeeper({ onAuthenticated }) {
     }
 
     if (!respuestaSituacion || !respuestaIntencion) {
-      setErrorMessage('Por favor responde las preguntas de contexto estudiantil.');
+      setErrorMessage('Por favor responde todas las preguntas del cuestionario estudiantil.');
       return;
     }
 
@@ -62,11 +88,9 @@ export default function StudentGatekeeper({ onAuthenticated }) {
       return;
     }
 
-    const result = registerStudentJS({
-      alias,
-      password,
+    const result = completeStudentOnboardingJS({
+      currentStudent,
       nivel,
-      avatar: selectedAvatar,
     });
 
     if (!result.ok) {
@@ -112,7 +136,6 @@ export default function StudentGatekeeper({ onAuthenticated }) {
           <button
             onClick={() => {
               setIsBlocked(false);
-              setTab('registro');
               setNivel('');
               setRespuestaSituacion('');
               setRespuestaIntencion('');
@@ -120,7 +143,7 @@ export default function StudentGatekeeper({ onAuthenticated }) {
             }}
             className="btn-retry-gatekeeper"
           >
-            ← Volver a intentar verificación
+            ← Volver a responder el cuestionario
           </button>
         </div>
       </div>
@@ -155,23 +178,25 @@ export default function StudentGatekeeper({ onAuthenticated }) {
           </div>
         </div>
 
-        {/* Tab switcher */}
-        <div className="gate-tabs-row">
-          <button
-            type="button"
-            className={`gate-tab-btn ${tab === 'login' ? 'active-gate-tab' : ''}`}
-            onClick={() => { setTab('login'); setErrorMessage(''); }}
-          >
-            Iniciar Sesión
-          </button>
-          <button
-            type="button"
-            className={`gate-tab-btn ${tab === 'registro' ? 'active-gate-tab' : ''}`}
-            onClick={() => { setTab('registro'); setErrorMessage(''); }}
-          >
-            Crear Cuenta / Validación
-          </button>
-        </div>
+        {/* Tab switcher only shown before account is created/logged in */}
+        {!isOnboardingStep && (
+          <div className="gate-tabs-row">
+            <button
+              type="button"
+              className={`gate-tab-btn ${tab === 'login' ? 'active-gate-tab' : ''}`}
+              onClick={() => { setTab('login'); setErrorMessage(''); }}
+            >
+              Iniciar Sesión
+            </button>
+            <button
+              type="button"
+              className={`gate-tab-btn ${tab === 'registro' ? 'active-gate-tab' : ''}`}
+              onClick={() => { setTab('registro'); setErrorMessage(''); }}
+            >
+              Crear Cuenta Fácil
+            </button>
+          </div>
+        )}
 
         {errorMessage && (
           <div className="gate-error-banner">
@@ -179,52 +204,11 @@ export default function StudentGatekeeper({ onAuthenticated }) {
           </div>
         )}
 
-        {tab === 'login' ? (
-          <form onSubmit={handleLogin} className="gate-form-flow">
+        {isOnboardingStep ? (
+          <form onSubmit={handleCompleteOnboarding} className="gate-form-flow">
             <div className="gate-intro-notice">
               <p>
-                Ingresa con tu <strong>alias estudiantil</strong> y contraseña para acceder al portal, la encuesta diagnóstica y el Muro de Voces.
-              </p>
-              <p className="gate-demo-hint">
-                Cuenta de acceso rápido (JS): alias <code>EstudianteTVI</code> • clave <code>1234</code>
-              </p>
-            </div>
-
-            <div className="gate-input-box">
-              <label className="gate-field-label" htmlFor="login-alias">Alias estudiantil</label>
-              <input
-                id="login-alias"
-                type="text"
-                placeholder="Ingresa tu alias registrado"
-                value={loginAlias}
-                onChange={(e) => setLoginAlias(e.target.value)}
-                className="gate-text-input"
-                required
-              />
-            </div>
-
-            <div className="gate-input-box">
-              <label className="gate-field-label" htmlFor="login-password">Contraseña</label>
-              <input
-                id="login-password"
-                type="password"
-                placeholder="Ingresa tu contraseña"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="gate-text-input"
-                required
-              />
-            </div>
-
-            <button type="submit" className="btn-gate-submit">
-              Iniciar Sesión
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleRegister} className="gate-form-flow">
-            <div className="gate-intro-notice">
-              <p>
-                <strong>Validación estudiantil:</strong> Este breve filtro garantiza que el espacio sea exclusivamente para estudiantes comprometidos con el respeto mutuo.
+                <strong>¡Hola {currentStudent.avatar} {currentStudent.alias}!</strong> Tu cuenta ya fue creada. Responde este breve cuestionario <strong>una única vez</strong> antes de ingresar para proteger el espacio estudiantil.
               </p>
             </div>
 
@@ -291,11 +275,89 @@ export default function StudentGatekeeper({ onAuthenticated }) {
               </div>
             </div>
 
-            {/* 4. Alias y Clave */}
+            {/* Compromiso */}
+            <div className="gate-compromiso-box">
+              <label className="compromiso-check-label">
+                <input
+                  type="checkbox"
+                  checked={compromisoAceptado}
+                  onChange={(e) => setCompromisoAceptado(e.target.checked)}
+                />
+                <span>
+                  <strong>Compromiso Estudiantil TVI:</strong> Prometo utilizar este espacio con respeto mutuo, sin burlarme de las experiencias ajenas y cuidando la confidencialidad de la comunidad.
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" className="btn-gate-submit">
+              Completar Cuestionario y Entrar
+            </button>
+
+            {onLogout && (
+              <button
+                type="button"
+                className="btn-gate-secondary-link"
+                onClick={onLogout}
+              >
+                Usar otra cuenta o regresar al inicio
+              </button>
+            )}
+          </form>
+        ) : tab === 'login' ? (
+          <form onSubmit={handleLogin} className="gate-form-flow">
+            <div className="gate-intro-notice">
+              <p>
+                Ingresa con tu <strong>alias estudiantil</strong> y contraseña para acceder al portal, la encuesta diagnóstica y el Muro de Voces.
+              </p>
+              <p className="gate-demo-hint">
+                Cuenta de acceso rápido (JS): alias <code>EstudianteTVI</code> • clave <code>1234</code>
+              </p>
+            </div>
+
+            <div className="gate-input-box">
+              <label className="gate-field-label" htmlFor="login-alias">Alias estudiantil</label>
+              <input
+                id="login-alias"
+                type="text"
+                placeholder="Ingresa tu alias registrado"
+                value={loginAlias}
+                onChange={(e) => setLoginAlias(e.target.value)}
+                className="gate-text-input"
+                required
+              />
+            </div>
+
+            <div className="gate-input-box">
+              <label className="gate-field-label" htmlFor="login-password">Contraseña</label>
+              <input
+                id="login-password"
+                type="password"
+                placeholder="Ingresa tu contraseña"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                className="gate-text-input"
+                required
+              />
+            </div>
+
+            <button type="submit" className="btn-gate-submit">
+              Iniciar Sesión
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleRegister} className="gate-form-flow">
+            <div className="gate-intro-notice">
+              <p>
+                <strong>Registro rápido:</strong> Crea tu cuenta en segundos solo con un alias, contraseña y un ícono. Luego responderás un breve cuestionario una sola vez.
+              </p>
+            </div>
+
+            {/* Alias y Clave */}
             <div className="gate-credentials-grid">
               <div className="gate-input-box">
-                <label className="gate-field-label">Alias o pseudónimo <span className="req">*</span></label>
+                <label className="gate-field-label" htmlFor="reg-alias">Alias o pseudónimo <span className="req">*</span></label>
                 <input
+                  id="reg-alias"
                   type="text"
                   placeholder="Ej: Voz3ro, AlmaLibre"
                   value={alias}
@@ -308,8 +370,9 @@ export default function StudentGatekeeper({ onAuthenticated }) {
               </div>
 
               <div className="gate-input-box">
-                <label className="gate-field-label">Contraseña personal <span className="req">*</span></label>
+                <label className="gate-field-label" htmlFor="reg-password">Contraseña personal <span className="req">*</span></label>
                 <input
+                  id="reg-password"
                   type="password"
                   placeholder="Mínimo 4 caracteres"
                   value={password}
@@ -338,22 +401,8 @@ export default function StudentGatekeeper({ onAuthenticated }) {
               </div>
             </div>
 
-            {/* Compromiso */}
-            <div className="gate-compromiso-box">
-              <label className="compromiso-check-label">
-                <input
-                  type="checkbox"
-                  checked={compromisoAceptado}
-                  onChange={(e) => setCompromisoAceptado(e.target.checked)}
-                />
-                <span>
-                  <strong>Compromiso Estudiantil TVI:</strong> Prometo utilizar este espacio con respeto mutuo, sin burlarme de las experiencias ajenas y cuidando la confidencialidad de la comunidad.
-                </span>
-              </label>
-            </div>
-
             <button type="submit" className="btn-gate-submit">
-              Validar y Crear Cuenta
+              Crear Cuenta y Continuar
             </button>
           </form>
         )}

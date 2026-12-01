@@ -49,6 +49,7 @@ function buildSeedUsers() {
       id: 'stu_demo_01',
       alias: 'EstudianteTVI',
       nivel: 'secundaria',
+      onboardingCompleted: true,
       avatar: '🎓',
       avatarImage: '',
       salt: salt1,
@@ -107,7 +108,8 @@ function toPublicStudent(userRecord) {
   return {
     id: userRecord.id,
     alias: userRecord.alias,
-    nivel: userRecord.nivel,
+    nivel: userRecord.nivel || '',
+    onboardingCompleted: userRecord.onboardingCompleted !== false,
     avatar: userRecord.avatar || '🎓',
     avatarImage: userRecord.avatarImage || '',
     fechaRegistro: userRecord.fechaRegistro,
@@ -169,7 +171,7 @@ export function getActiveStudentSession() {
 /**
  * Pure JS Registration with alias uniqueness and salted password hash.
  */
-export function registerStudentJS({ alias, password, nivel, avatar }) {
+export function registerStudentJS({ alias, password, avatar }) {
   const trimmedAlias = (alias || '').trim();
   const trimmedPass = (password || '').trim();
 
@@ -189,7 +191,8 @@ export function registerStudentJS({ alias, password, nivel, avatar }) {
   const newUser = {
     id: `stu_${Date.now().toString(36)}_${generateSalt(4)}`,
     alias: trimmedAlias,
-    nivel,
+    nivel: '',
+    onboardingCompleted: false,
     avatar: avatar || '🎓',
     avatarImage: '',
     salt,
@@ -200,6 +203,35 @@ export function registerStudentJS({ alias, password, nivel, avatar }) {
   users.push(newUser);
   saveUsersDB(users);
   const publicUser = persistSession(newUser);
+  return { ok: true, user: publicUser };
+}
+
+/**
+ * Marks the one-time post-registration student validation questionnaire as completed.
+ */
+export function completeStudentOnboardingJS({ currentStudent, nivel }) {
+  if (!currentStudent) {
+    return { ok: false, error: 'No se encontró una sesión activa para completar el cuestionario.' };
+  }
+
+  const users = loadUsersDB();
+  const userIdx = users.findIndex(
+    (u) => u.id === currentStudent.id || u.alias.toLowerCase() === currentStudent.alias.toLowerCase()
+  );
+
+  if (userIdx < 0) {
+    return { ok: false, error: 'No se encontró tu cuenta registrada.' };
+  }
+
+  const updatedRecord = {
+    ...users[userIdx],
+    nivel: nivel || users[userIdx].nivel || 'secundaria',
+    onboardingCompleted: true,
+  };
+
+  users[userIdx] = updatedRecord;
+  saveUsersDB(users);
+  const publicUser = persistSession(updatedRecord);
   return { ok: true, user: publicUser };
 }
 

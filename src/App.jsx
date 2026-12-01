@@ -112,7 +112,22 @@ export default function App() {
     setIsLoadingSection(false);
     setCurrentStudent(student);
     setActiveSection('inicio');
-    pushToast(`Bienvenidx, ${student.alias}`, 'Acceso estudiantil verificado en JS.', 'success');
+    if (student.onboardingCompleted === false) {
+      pushToast(
+        `¡Cuenta creada, ${student.alias}!`,
+        'Completa este breve cuestionario una sola vez para entrar.',
+        'info'
+      );
+    } else {
+      pushToast(`Bienvenidx, ${student.alias}`, 'Acceso estudiantil verificado en JS.', 'success');
+    }
+  };
+
+  const handleSwitchGatekeeperAccount = () => {
+    logoutStudentJS();
+    setIsProfileOpen(false);
+    setIsLoadingSection(false);
+    setCurrentStudent(null);
   };
 
   const handleUpdateStudent = (updatedStudent) => {
@@ -145,11 +160,15 @@ export default function App() {
   const handleOpenNubi = () => setIsNubiOpen(true);
   const handleCloseNubi = () => setIsNubiOpen(false);
 
-  if (!currentStudent) {
+  if (!currentStudent || currentStudent.onboardingCompleted === false) {
     return (
       <div className="tvi-app-root tvi-network-bg">
         <CloudCursor enabled={cursorEnabled} />
-        <StudentGatekeeper onAuthenticated={handleAuthenticated} />
+        <StudentGatekeeper
+          currentStudent={currentStudent}
+          onAuthenticated={handleAuthenticated}
+          onLogout={handleSwitchGatekeeperAccount}
+        />
         <ToastHub toasts={toasts} onDismiss={dismissToast} />
       </div>
     );

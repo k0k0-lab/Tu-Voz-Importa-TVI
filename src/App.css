@@ -729,6 +729,10 @@ section[id] {
   grid-template-columns: 1fr 1.55fr;
   gap: 32px;
   align-items: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .conclusion-lead {
@@ -743,6 +747,7 @@ section[id] {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
 }
 
 .conclusion-paragraph {
@@ -1050,15 +1055,16 @@ section[id] {
 .myth-card {
   perspective: 1000px;
   min-height: 280px;
-  height: 280px;
   cursor: pointer;
   position: relative;
+  min-width: 0;
 }
 
 .myth-card-inner {
   position: relative;
+  display: grid;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   text-align: left;
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   transform-style: preserve-3d;
@@ -1069,10 +1075,11 @@ section[id] {
 }
 
 .myth-card-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  position: relative;
   width: 100%;
   height: 100%;
+  min-width: 0;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   border-radius: 14px;
@@ -1193,6 +1200,8 @@ section[id] {
   max-width: 1140px;
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .encuesta-horizontal-grid {
@@ -1200,6 +1209,7 @@ section[id] {
   grid-template-columns: 1fr 1.25fr;
   gap: 32px;
   align-items: start;
+  min-width: 0;
 }
 
 .encuesta-left-col {
@@ -1207,11 +1217,13 @@ section[id] {
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
 }
 
 .encuesta-right-col {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .encuesta-progress-bar-wrap {
@@ -2199,38 +2211,87 @@ section[id] {
   .panorama-section,
   .secundaria-section,
   .conclusion-card {
-    padding: 22px 16px;
+    padding: 18px 14px;
     border-radius: 12px;
+    gap: 18px;
+  }
+
+  .conclusion-card {
+    border-left-width: 4px;
+  }
+
+  .conclusion-lead {
+    font-size: 15px;
+  }
+
+  .conclusion-paragraph {
+    font-size: 14.5px;
+  }
+
+  .conclusion-pillar-item {
+    padding: 12px 13px;
   }
 
   .panorama-grid,
   .pilares-grid,
   .secundaria-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
   }
 
   .mitos-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
 
   .myth-card {
-    min-height: 265px;
-    height: 265px;
+    min-height: 215px;
+    height: auto;
+  }
+
+  .myth-card-face {
+    padding: 15px 14px;
+  }
+
+  .myth-text {
+    font-size: 15px;
+  }
+
+  .truth-text {
+    font-size: 14.5px;
+  }
+
+  .truth-explanation {
+    font-size: 13.5px;
   }
 
   .encuesta-box-container {
-    padding: 22px 16px;
+    padding: 18px 14px;
     border-radius: 14px;
   }
 
-  .quiz-navigation-controls {
+  .encuesta-horizontal-grid {
+    gap: 18px;
+  }
+
+  .quiz-option-button {
+    padding: 12px 13px;
     gap: 10px;
   }
 
+  .option-text-label {
+    font-size: 14.5px;
+  }
+
+  .quiz-navigation-controls {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .btn-stepper {
-    flex: 1;
+    flex: 1 1 120px;
+    padding: 10px 12px;
+    font-size: 14px;
     text-align: center;
   }
 
@@ -2240,22 +2301,52 @@ section[id] {
   }
 
   .resultado-container {
-    padding: 24px 16px;
+    padding: 18px 14px;
     border-radius: 14px;
   }
 
-  .muro-create-card {
-    padding: 18px 16px;
+  .muro-create-card,
+  .muro-post-card {
+    padding: 16px 14px;
+    max-width: 100%;
+    min-width: 0;
   }
 
-  .muro-card-top-header,
   .post-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .post-category-badge {
+    white-space: normal;
+    text-align: left;
+    max-width: 100%;
+  }
+
+  .post-body-text {
+    font-size: 14.5px;
+    overflow-wrap: anywhere;
+  }
+
+  .muro-card-top-header {
     flex-wrap: wrap;
   }
 
   .muro-controls-right {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .muro-select {
+    max-width: 100%;
+    flex: 1;
+  }
+
+  .filter-chip-btn {
+    padding: 6px 11px;
+    font-size: 13px;
   }
 
   .tvi-footer {
@@ -2637,6 +2728,25 @@ section[id] {
   box-shadow: 0 12px 24px -4px rgba(67, 105, 79, 0.45);
 }
 
+.btn-gate-secondary-link {
+  background: transparent;
+  border: 1px solid #d5c7a3;
+  color: #386641;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-gate-secondary-link:hover {
+  background: #f2e8cf;
+  border-color: #6a994e;
+}
+
 /* Blocked screen */
 .gatekeeper-blocked-card {
   width: 100%;
@@ -2939,6 +3049,9 @@ section[id] {
   justify-content: space-between;
   box-shadow: var(--shadow-sm);
   transition: all 0.2s ease;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .muro-post-card:hover {
@@ -3682,6 +3795,9 @@ section[id] {
 .layout-shell-main {
   gap: 28px;
   min-height: calc(100vh - 280px);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .layout-stage-bar {
@@ -3690,6 +3806,10 @@ section[id] {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 12px 16px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
@@ -3756,6 +3876,8 @@ section[id] {
 
 .layout-viewport {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 420px;
 }
 
@@ -4118,19 +4240,27 @@ section[id] {
     align-items: stretch;
     gap: 10px;
     padding: 10px 12px;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .layout-step-pills {
     display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
 
-  .layout-step-pills::-webkit-scrollbar {
-    display: none;
+  .layout-dot-pill {
+    padding: 5px 10px;
+    font-size: 12.5px;
+    line-height: 1.25;
+    max-width: 100%;
   }
 
   .toast-hub-container {
@@ -4157,5 +4287,30 @@ section[id] {
 
   .layout-counter-badge {
     text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .layout-stage-bar {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .layout-step-pills {
+    gap: 5px;
+  }
+
+  .layout-dot-pill {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+
+  .gatekeeper-modal-card {
+    padding: 20px 15px;
+    border-radius: 14px;
+  }
+
+  .gate-credentials-grid {
+    grid-template-columns: 1fr;
   }
 }
