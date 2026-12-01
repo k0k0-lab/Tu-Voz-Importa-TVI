@@ -13,7 +13,7 @@ export default function Footer({ onNavigate }) {
     <footer
       className="tvi-footer"
       style={{
-        backgroundImage: `linear-gradient(180deg, #f1f5f0 0%, rgba(241, 245, 240, 0.55) 16%, rgba(226, 238, 224, 0.35) 100%), url(${footerBgImg})`,
+        backgroundImage: `linear-gradient(180deg, #faf7ef 0%, rgba(242, 232, 207, 0.52) 18%, rgba(242, 232, 207, 0.25) 100%), url(${footerBgImg})`,
       }}
     >
       <div className="footer-comfort-card">

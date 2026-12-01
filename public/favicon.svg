@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="leafFav" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#a7cfb0" />
-      <stop offset="55%" stop-color="#5d8a68" />
-      <stop offset="100%" stop-color="#3c6146" />
+      <stop offset="0%" stop-color="#a7c957" />
+      <stop offset="55%" stop-color="#6a994e" />
+      <stop offset="100%" stop-color="#386641" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#edf4ee" />
-  <path d="M51 13C30 13 15 24 14 43C14 44.5 14.3 46 14.8 47.4C22 49.6 31.8 48.8 39.5 42.5C47.5 36 51.5 24.5 51 13Z" fill="url(#leafFav)" stroke="#34563d" stroke-width="2.5" stroke-linejoin="round" />
-  <path d="M12 51C21 41 32 30 45 20" stroke="#edf4ee" stroke-width="2.6" stroke-linecap="round" />
-  <path d="M27 36L25 27M35 29L33 21M31 33L40 34" stroke="#edf4ee" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+  <rect width="64" height="64" rx="16" fill="#f2e8cf" />
+  <path d="M51 13C30 13 15 24 14 43C14 44.5 14.3 46 14.8 47.4C22 49.6 31.8 48.8 39.5 42.5C47.5 36 51.5 24.5 51 13Z" fill="url(#leafFav)" stroke="#386641" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M12 51C21 41 32 30 45 20" stroke="#f2e8cf" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M27 36L25 27M35 29L33 21M31 33L40 34" stroke="#f2e8cf" stroke-width="2" stroke-linecap="round" opacity="0.88" />
 </svg>

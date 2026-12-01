@@ -59,15 +59,14 @@ export default function CloudCursor({ enabled = true }) {
       speakRandomFact();
     }, 1500);
 
-    // Botanical leaf & dewdrop particle system (lightweight, no shadowBlur lag)
+    // Botanical leaf & dewdrop particle system (lightweight, matching 5-color palette)
     const leafParticles = ['🍃', '✦', '⋆', '•'];
     const leafColors = [
-      '#7ca382',
-      '#a3c4a8',
-      '#588157',
-      '#d9e8d8',
-      '#fde68a',
-      '#ffffff'
+      '#386641',
+      '#6a994e',
+      '#a7c957',
+      '#f2e8cf',
+      '#bc4749'
     ];
 
     let lastSpawn = 0;
@@ -259,20 +258,20 @@ export default function CloudCursor({ enabled = true }) {
           >
             <defs>
               <linearGradient id="leafGrad" x1="15%" y1="10%" x2="85%" y2="90%">
-                <stop offset="0%" stopColor="#d9ecda" />
-                <stop offset="45%" stopColor="#93bfa0" />
-                <stop offset="100%" stopColor="#588565" />
+                <stop offset="0%" stopColor="#a7c957" />
+                <stop offset="55%" stopColor="#6a994e" />
+                <stop offset="100%" stopColor="#386641" />
               </linearGradient>
               <linearGradient id="leafBlushGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fda4af" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#fb7185" stopOpacity="0.45" />
+                <stop offset="0%" stopColor="#bc4749" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#bc4749" stopOpacity="0.25" />
               </linearGradient>
             </defs>
 
             {/* Cute curved stem */}
             <path
               d="M 22 76 Q 14 84 10 90"
-              stroke="#3b6247"
+              stroke="#386641"
               strokeWidth="4.2"
               strokeLinecap="round"
               fill="none"
@@ -286,7 +285,7 @@ export default function CloudCursor({ enabled = true }) {
                  C 33 83, 48 84, 62 76
                  C 80 65, 86 39, 82 16 Z"
               fill="url(#leafGrad)"
-              stroke="#3b6247"
+              stroke="#386641"
               strokeWidth="2.8"
               strokeLinejoin="round"
             />
@@ -294,18 +293,18 @@ export default function CloudCursor({ enabled = true }) {
             {/* Subtle central leaf vein */}
             <path
               d="M 24 76 Q 48 52 75 24"
-              stroke="#e9f4ea"
+              stroke="#f2e8cf"
               strokeWidth="2.2"
               strokeLinecap="round"
-              opacity="0.7"
+              opacity="0.78"
               fill="none"
             />
             <path
               d="M 43 58 L 39 45 M 57 44 L 54 32 M 50 51 L 64 53"
-              stroke="#e9f4ea"
+              stroke="#f2e8cf"
               strokeWidth="1.6"
               strokeLinecap="round"
-              opacity="0.55"
+              opacity="0.6"
               fill="none"
             />
 
@@ -377,18 +376,18 @@ export default function CloudCursor({ enabled = true }) {
               position: 'absolute',
               bottom: 42,
               left: 28,
-              minWidth: 230,
-              maxWidth: 320,
-              padding: '10px 14px',
-              backgroundColor: 'rgba(252, 254, 252, 0.97)',
+              minWidth: 245,
+              maxWidth: 335,
+              padding: '12px 15px',
+              backgroundColor: 'rgba(255, 255, 255, 0.97)',
               backdropFilter: 'blur(10px)',
-              border: '2px solid #9ab99f',
-              borderRadius: '16px',
+              border: '2px solid #6a994e',
+              borderRadius: '14px',
               borderBottomLeftRadius: '3px',
-              boxShadow: '0 10px 25px -5px rgba(74, 124, 89, 0.22), 0 8px 10px -6px rgba(0, 0, 0, 0.08)',
-              color: '#1e3024',
-              fontSize: '13px',
-              lineHeight: '1.45',
+              boxShadow: '0 10px 25px -5px rgba(56, 102, 65, 0.24), 0 8px 10px -6px rgba(0, 0, 0, 0.08)',
+              color: '#223526',
+              fontSize: '14.5px',
+              lineHeight: '1.5',
               fontFamily: 'system-ui, -apple-system, sans-serif',
               fontWeight: 500,
               animation: 'popInBubble 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
@@ -396,9 +395,9 @@ export default function CloudCursor({ enabled = true }) {
               transformOrigin: 'bottom left',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', color: '#3b6247', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '5px', color: '#386641', fontWeight: 700, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               <span>🍃 Hojita (Mascota TVI)</span>
-              <span style={{ fontSize: '10px', background: '#e5efe6', padding: '1px 6px', borderRadius: '8px', color: '#2f523a' }}>Dato amistoso</span>
+              <span style={{ fontSize: '11px', background: '#f2e8cf', padding: '2px 7px', borderRadius: '8px', color: '#386641' }}>Dato amistoso</span>
             </div>
             <div>{currentFact}</div>
           </div>

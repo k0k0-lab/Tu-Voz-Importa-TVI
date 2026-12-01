@@ -69,19 +69,19 @@ export default function Hero({ onStartSurvey, onOpenWall, onMeetNubi }) {
             <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
               <path
                 d="M7 12C7 9.8 8.8 8 11 8H25C27.2 8 29 9.8 29 12V20C29 22.2 27.2 24 25 24H15L9 28V24H11C8.8 24 7 22.2 7 20V12Z"
-                stroke="#394941"
+                stroke="#386641"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               <path
                 d="M21 24H29C31.2 24 33 22.2 33 20V15C33 13.5 32.1 12.2 30.8 11.5"
-                stroke="#394941"
+                stroke="#386641"
                 strokeWidth="1.5"
                 strokeLinecap="round"
               />
-              <circle cx="14" cy="16" r="1.1" fill="#394941" />
-              <circle cx="18" cy="16" r="1.1" fill="#394941" />
-              <circle cx="22" cy="16" r="1.1" fill="#394941" />
+              <circle cx="14" cy="16" r="1.1" fill="#386641" />
+              <circle cx="18" cy="16" r="1.1" fill="#386641" />
+              <circle cx="22" cy="16" r="1.1" fill="#386641" />
             </svg>
           </div>
           <div className="qc-text">
@@ -95,13 +95,13 @@ export default function Hero({ onStartSurvey, onOpenWall, onMeetNubi }) {
             <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
               <path
                 d="M20 6L9 10.5V19C9 26.5 13.7 32.8 20 35C26.3 32.8 31 26.5 31 19V10.5L20 6Z"
-                stroke="#394941"
+                stroke="#386641"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               <path
                 d="M15.5 20.5L18.5 23.5L25 16.5"
-                stroke="#394941"
+                stroke="#386641"
                 strokeWidth="1.7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -117,14 +117,14 @@ export default function Hero({ onStartSurvey, onOpenWall, onMeetNubi }) {
         <div className="quick-card-minimal">
           <div className="qc-svg-icon" aria-hidden="true">
             <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
-              <circle cx="17" cy="11" r="3.5" stroke="#394941" strokeWidth="1.6" />
+              <circle cx="17" cy="11" r="3.5" stroke="#386641" strokeWidth="1.6" />
               <path
                 d="M11 20C11 17.8 12.8 16 15 16H19C21.2 16 23 17.8 23 20V25H20V33H14V25H11V20Z"
-                stroke="#394941"
+                stroke="#386641"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
-              <path d="M24 14L31 10.5M26 22H32" stroke="#394941" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M24 14L31 10.5M26 22H32" stroke="#386641" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </div>
           <div className="qc-text">

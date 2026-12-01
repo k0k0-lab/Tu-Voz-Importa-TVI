@@ -1,54 +1,64 @@
-/* TVI (Tu Voz Importa) - Global Styles & Soft Sage Design System */
+/* TVI (Tu Voz Importa) - Global Styles & Botanical Forest/Cream Design System */
 
 :root {
   --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Outfit', var(--font-main);
 
-  /* Palette - Formal Soft Sage Green & Petrol Green Accent */
-  --bg-primary: #f3f6f2;
-  --bg-surface: #fbfdfb;
-  --bg-surface-soft: #e7efe7;
-  
-  --text-main: #22352c;
-  --text-muted: #52675d;
-  --text-heading: #0e383a;
+  /* Core 5-Color Palette: #386641, #6A994E, #A7C957, #F2E8CF, #BC4749 */
+  --forest: #386641;
+  --forest-dark: #2a4e31;
+  --moss: #6a994e;
+  --moss-hover: #58823f;
+  --lime: #a7c957;
+  --cream: #f2e8cf;
+  --cream-soft: #faf7ef;
+  --terracotta: #bc4749;
+  --terracotta-soft: #fcedec;
 
-  /* Accent Tones - Petrol Green & Sage */
-  --petrol: #0e4749;
-  --petrol-dark: #0a3638;
-  --petrol-light: #e2eeed;
-  --primary: #3f6f58;
-  --primary-hover: #2f5845;
-  --primary-light: #e2ede5;
-  --sky: #1e5f61;
-  --sky-light: #e1efef;
-  --teal: #2e6b5c;
-  --teal-light: #d7ebe3;
-  --amber: #b77936;
-  --amber-light: #fbf1df;
-  --rose: #b84a59;
-  --rose-light: #f9e6e9;
+  --bg-primary: #faf7ef;
+  --bg-surface: #ffffff;
+  --bg-surface-soft: #f5efe0;
 
-  /* Semaphore Status Colors (kept distinct & clear) */
-  --sem-red: #ef4444;
-  --sem-red-bg: #fef2f2;
-  --sem-red-border: #fca5a5;
+  --text-main: #223526;
+  --text-muted: #506353;
+  --text-heading: #24442b;
 
-  --sem-yellow: #f59e0b;
-  --sem-yellow-bg: #fffbeb;
-  --sem-yellow-border: #fcd34d;
+  /* Semantic Aliases */
+  --petrol: #386641;
+  --petrol-dark: #2a4e31;
+  --petrol-light: #ebf3e4;
+  --primary: #6a994e;
+  --primary-hover: #58823f;
+  --primary-light: #edf4e3;
+  --sky: #386641;
+  --sky-light: #f2e8cf;
+  --teal: #6a994e;
+  --teal-light: #eaf3df;
+  --amber: #b87b32;
+  --amber-light: #f2e8cf;
+  --rose: #bc4749;
+  --rose-light: #fcedec;
 
-  --sem-green: #10b981;
-  --sem-green-bg: #ecfdf5;
-  --sem-green-border: #6ee7b7;
+  /* Semaphore Status Colors (kept clear & distinct) */
+  --sem-red: #bc4749;
+  --sem-red-bg: #fdf2f2;
+  --sem-red-border: #e59899;
+
+  --sem-yellow: #d99326;
+  --sem-yellow-bg: #fbf4e2;
+  --sem-yellow-border: #e7c278;
+
+  --sem-green: #6a994e;
+  --sem-green-bg: #eef5e6;
+  --sem-green-border: #a7c957;
 
   /* Borders & Shadows */
-  --border-subtle: #d3e0d4;
-  --shadow-sm: 0 1px 3px 0 rgba(35, 59, 43, 0.06);
-  --shadow-md: 0 6px 14px -2px rgba(47, 79, 57, 0.09), 0 2px 5px -2px rgba(35, 59, 43, 0.05);
-  --shadow-lg: 0 12px 24px -4px rgba(47, 79, 57, 0.11), 0 4px 8px -4px rgba(35, 59, 43, 0.06);
-  --shadow-xl: 0 20px 30px -6px rgba(47, 79, 57, 0.12), 0 8px 12px -6px rgba(35, 59, 43, 0.06);
-  --shadow-glow: 0 0 25px rgba(82, 121, 94, 0.24);
+  --border-subtle: #dcd4be;
+  --shadow-sm: 0 2px 5px 0 rgba(56, 102, 65, 0.06);
+  --shadow-md: 0 6px 16px -2px rgba(56, 102, 65, 0.1), 0 2px 6px -2px rgba(56, 102, 65, 0.06);
+  --shadow-lg: 0 12px 26px -4px rgba(56, 102, 65, 0.12), 0 4px 10px -4px rgba(56, 102, 65, 0.07);
+  --shadow-xl: 0 20px 32px -6px rgba(56, 102, 65, 0.14), 0 8px 14px -6px rgba(56, 102, 65, 0.08);
+  --shadow-glow: 0 0 25px rgba(106, 153, 78, 0.28);
 }
 
 * {
@@ -60,16 +70,17 @@
 html {
   scroll-behavior: smooth;
   font-family: var(--font-main);
+  font-size: 16px;
   background-color: var(--bg-primary);
   color: var(--text-main);
-  line-height: 1.6;
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at 12% 18%, #e2ece2 0%, #f1f5f0 46%, #e7efe5 100%);
+  background: radial-gradient(circle at 12% 18%, #f2e8cf 0%, #faf7ef 48%, #eef4e5 100%);
   background-attachment: fixed;
   overflow-x: hidden;
 }
@@ -124,37 +135,37 @@ button {
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 14px rgba(82, 121, 94, 0.35);
+    box-shadow: 0 0 14px rgba(106, 153, 78, 0.35);
   }
   50% {
-    box-shadow: 0 0 24px rgba(82, 121, 94, 0.65);
+    box-shadow: 0 0 24px rgba(167, 201, 87, 0.65);
   }
 }
 
 @keyframes pulseRedLight {
   0%, 100% {
-    box-shadow: 0 0 10px #ef4444, 0 0 20px #ef4444;
+    box-shadow: 0 0 10px #bc4749, 0 0 20px #bc4749;
   }
   50% {
-    box-shadow: 0 0 25px #ef4444, 0 0 35px #dc2626;
+    box-shadow: 0 0 25px #bc4749, 0 0 35px #9f3537;
   }
 }
 
 @keyframes pulseYellowLight {
   0%, 100% {
-    box-shadow: 0 0 10px #f59e0b, 0 0 20px #f59e0b;
+    box-shadow: 0 0 10px #d99326, 0 0 20px #d99326;
   }
   50% {
-    box-shadow: 0 0 25px #f59e0b, 0 0 35px #d97706;
+    box-shadow: 0 0 25px #d99326, 0 0 35px #b87718;
   }
 }
 
 @keyframes pulseGreenLight {
   0%, 100% {
-    box-shadow: 0 0 10px #10b981, 0 0 20px #10b981;
+    box-shadow: 0 0 10px #6a994e, 0 0 20px #a7c957;
   }
   50% {
-    box-shadow: 0 0 25px #10b981, 0 0 35px #059669;
+    box-shadow: 0 0 25px #6a994e, 0 0 35px #386641;
   }
 }
 
